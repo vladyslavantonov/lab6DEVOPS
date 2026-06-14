@@ -1,0 +1,42 @@
+name: CI/CD Model Pipeline
+
+# Пайплайн запускається при кожному пуші або пул-реквесті у гілку main (або master)
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+    # 1. Копіюємо код репозиторію на віртуальну машину GitHub
+    - name: Checkout repository code
+      uses: actions/checkout@v3
+
+    # 2. Налаштовуємо Python потрібної версії
+    - name: Set up Python 3.10
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+
+    # 3. Етап ВСТАНОВЛЕННЯ ЗАЛЕЖНОСТЕЙ
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    # 4. Етап ПЕРЕВІРКИ СИНТАКСИСУ ТА ЗАПУСКУ ТЕСТІВ
+    - name: Run Python syntax check and unit tests
+      run: |
+        # Перевірка на грубі синтаксичні помилки компіляції
+        python -m py_compile main.py
+        # Запуск тестів працездатності API
+        pytest test_app.py
+
+    # 5. Етап АВТОМАТИЧНОЇ ЗБІРКИ DOCKER IMAGE
+    - name: Build Docker Image
+      run: |
+        docker build -t lab5-api-service:latest .
